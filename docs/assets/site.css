@@ -235,3 +235,10 @@ footer { margin-top: 88px; padding-top: 32px; border-top: var(--bw) solid var(--
   .stage-logo, .screen { box-shadow: 8px 8px 0 var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .nav a, .icon-btn, .principle, .feature { transition: none; } }
+
+/* ---------- screenshot galleries (Scroll Meter page) ---------- */
+.shots { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 24px; align-items: start; }
+.shots img { display: block; width: 100%; height: auto; background: var(--card); border: var(--bw) solid var(--line); box-shadow: var(--sh); }
+.hero-shots { margin-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 460px; margin-inline: auto; }
+.hero-shots img:nth-child(2) { margin-top: 36px; box-shadow: 6px 6px 0 var(--accent); }
+@media (max-width: 520px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
