@@ -49,7 +49,8 @@ touched && fail "a tap reached the desktop with no backend"
 pass "desktop and trackpad open with no backend"
 
 # 2. Basic mode through the accessibility service
-adb shell am force-stop $PKG
+# No force-stop here: Android handles it late and then switches the service off again
+adb shell input keyevent KEYCODE_HOME
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
 adb shell settings put secure enabled_accessibility_services $A11Y
 adb shell settings put secure accessibility_enabled 1

@@ -25,6 +25,7 @@ class DesktopAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         instance = null
+        Log.d("RishDesk", "accessibility disconnected")
         DesktopController.refreshPointer()
         super.onDestroy()
     }
