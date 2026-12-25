@@ -52,7 +52,11 @@ adb shell am force-stop $PKG
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
 adb shell settings put secure enabled_accessibility_services $A11Y
 adb shell settings put secure accessibility_enabled 1
-sleep 3
+for _ in $(seq 1 30); do
+  adb logcat -d -s RishDesk:D | grep -q "accessibility connected" && break
+  sleep 2
+done
+adb logcat -d -s RishDesk:D | grep -q "accessibility connected" || fail "accessibility service never connected"
 adb logcat -c
 adb shell am start -W --display "$DISPLAY_ID" -n $PKG/.desktop.DesktopActivity >/dev/null
 sleep 4
