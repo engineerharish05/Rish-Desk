@@ -1,6 +1,6 @@
 # RishDesk Privacy Policy
 
-_Last updated: 1 November 2026_
+_Last updated: 25 December 2026_
 
 RishDesk is a free, open-source Android launcher made by Rish Innovations. It is designed to work entirely on your device.
 
@@ -12,6 +12,9 @@ RishDesk is a free, open-source Android launcher made by Rish Innovations. It is
 - *Network state / Bluetooth state:* used only to show Wi-Fi, Bluetooth and battery status in the launcher status bar.
 - *Request delete packages:* used only when you choose Uninstall on an app; Android asks you to confirm.
 - *Modify system settings (optional):* used only if you turn on "Open apps in landscape"; you can leave it off.
+- *Display over other apps (desktop mode):* draws the trackpad pointer on the external display. With Shizuku, RishDesk turns this permission on for itself.
+- *Accessibility service (optional):* sends taps and swipes to the external display. It does not read screen content.
+- *Shizuku (optional):* a helper running with ADB-level access sends input to the external display, opens apps there and grants the permission above. It does nothing else.
 - *Widgets:* when you add a widget, Android may ask for that widget's own permissions. The widget belongs to its app and follows that app's privacy policy.
 
 **Children.** RishDesk does not knowingly collect information from anyone, including children.

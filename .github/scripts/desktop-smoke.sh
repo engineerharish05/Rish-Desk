@@ -110,6 +110,22 @@ tap_pad
 alive "Shizuku tap"
 touched || fail "Shizuku trackpad tap did not reach the external display"
 pass "Shizuku trackpad tap reaches the external display"
+# The pointer window exists on the second display
+adb shell dumpsys window windows | grep -A4 "Window{.*$PKG}" | grep -q "mDisplayId=$DISPLAY_ID" \
+  || fail "no pointer window on the external display"
+pass "pointer drawn on the external display"
+# Tapping the first icon on the desktop opens that app on the second display
+others_on_display() {
+  adb shell dumpsys activity activities \
+    | awk -v d="Display #$DISPLAY_ID " '/^Display #/ {on = index($0, d) == 1} on' \
+    | grep -E "ActivityRecord\{" | grep -v "$PKG" | wc -l
+}
+[ "$(others_on_display)" -eq 0 ] || fail "another app is already on the external display"
+adb shell input -d "$DISPLAY_ID" tap 68 125
+sleep 8
+[ "$(others_on_display)" -gt 0 ] || fail "tapping a desktop icon did not open an app on the external display"
+pass "apps open on the external display"
+alive "open an app on the external display"
 adb shell am start -W --display 0 -n $PKG/.MainActivity >/dev/null
 adb emu multidisplay del 1 >/dev/null
 sleep 5

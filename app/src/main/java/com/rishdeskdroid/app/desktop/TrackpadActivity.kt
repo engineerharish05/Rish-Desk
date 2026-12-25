@@ -72,6 +72,11 @@ class TrackpadActivity : ComponentActivity() {
         super.onPause()
     }
 
+    override fun onDestroy() {
+        if (isFinishing) DesktopController.hidePointer()
+        super.onDestroy()
+    }
+
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private fun buildViews(): View {
@@ -122,14 +127,17 @@ class TrackpadActivity : ComponentActivity() {
                 val common = now.commonPrefixWith(sent).length
                 repeat(sent.length - common) { DesktopController.tapKey(KeyEvent.KEYCODE_DEL) }
                 val added = now.substring(common)
+                sent = now
                 if (added.isNotEmpty() && !DesktopController.typeText(added)) {
                     Toast.makeText(
                         this@TrackpadActivity,
                         "Typing from the phone needs Shizuku and supports English characters only",
                         Toast.LENGTH_SHORT,
                     ).show()
+                    // Take the untypeable text back out, so a later backspace does not delete real text
+                    sent = now.substring(0, common)
+                    s?.delete(common, s.length)
                 }
-                sent = now
             }
         })
         root.addView(typing)
