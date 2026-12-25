@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs desktop mode on an emulator with Android's simulated second display.
+# Runs desktop mode on an emulator with a second display. Android's "simulate secondary displays"
+# option is not used because accessibility gestures are refused on that display type.
 set -u
 PKG=com.rishdeskdroid.app
 A11Y=$PKG/$PKG.desktop.DesktopAccessibilityService
@@ -18,10 +19,10 @@ adb root >/dev/null; sleep 3
 adb install -r -g app/build/outputs/apk/debug/*.apk >/dev/null || fail "install"
 adb shell settings put system screen_off_timeout 600000
 adb shell settings put secure immersive_mode_confirmations confirmed
-adb shell settings put global overlay_display_devices 960x540/160
-sleep 5
+adb emu multidisplay add 1 1280 720 160 0 || fail "could not add a second display"
+sleep 15
 DISPLAY_ID=$(adb shell dumpsys display | grep -oE "mDisplayId=[0-9]+" | cut -d= -f2 | grep -v '^0$' | head -1)
-[ -n "$DISPLAY_ID" ] || fail "no simulated display"
+[ -n "$DISPLAY_ID" ] || fail "no second display: $(adb shell dumpsys display | grep -E 'DisplayDeviceInfo' | tr -d '\r' | tr '\n' ' ' | cut -c1-900)"
 SIZE=$(adb shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1)
 W=${SIZE%x*}; H=${SIZE#*x}
 
@@ -94,7 +95,7 @@ alive "Shizuku tap"
 touched || fail "Shizuku trackpad tap did not reach the external display"
 pass "Shizuku trackpad tap reaches the external display"
 adb shell am start -W --display 0 -n $PKG/.MainActivity >/dev/null
-adb shell settings delete global overlay_display_devices >/dev/null
+adb emu multidisplay del 1 >/dev/null
 sleep 5
 alive "external display removed"
 pass "removing the display does not crash"
