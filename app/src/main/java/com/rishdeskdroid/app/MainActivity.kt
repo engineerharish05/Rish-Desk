@@ -31,6 +31,9 @@ import com.rishdeskdroid.app.data.RecentStore
 import com.rishdeskdroid.app.data.WidgetController
 import com.rishdeskdroid.app.data.dockApps
 import com.rishdeskdroid.app.data.launchApp
+import com.rishdeskdroid.app.desktop.DesktopController
+import com.rishdeskdroid.app.desktop.ShizukuBridge
+import com.rishdeskdroid.app.desktop.startDesktopMode
 import com.rishdeskdroid.app.ui.GlassTheme
 import com.rishdeskdroid.app.ui.LauncherRoot
 import com.rishdeskdroid.app.ui.Screen
@@ -76,6 +79,7 @@ class MainActivity : ComponentActivity() {
         repo = AppRepository(this)
         widgets = WidgetController(this, prefs)
         RecentStore.ensureLoaded(this)
+        DesktopController.init(this)
 
         ContextCompat.registerReceiver(
             this,
@@ -126,6 +130,8 @@ class MainActivity : ComponentActivity() {
         OrientationGuard.restore(this)
         repo.reload()
         updateOtg()
+        ShizukuBridge.refresh()
+        DesktopController.refreshDisplay()
     }
 
     override fun onStop() {
@@ -195,7 +201,7 @@ class MainActivity : ComponentActivity() {
         if (!hasModifier(event)) return false
         return when (event.keyCode) {
             KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_F, KeyEvent.KEYCODE_SLASH,
-            KeyEvent.KEYCODE_COMMA, KeyEvent.KEYCODE_H -> true
+            KeyEvent.KEYCODE_COMMA, KeyEvent.KEYCODE_H, KeyEvent.KEYCODE_P -> true
             in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> true
             else -> false
         }
@@ -215,6 +221,10 @@ class MainActivity : ComponentActivity() {
             }
             KeyEvent.KEYCODE_COMMA -> {
                 screen = Screen.Settings
+                true
+            }
+            KeyEvent.KEYCODE_P -> {
+                if (DesktopController.display != null) startDesktopMode(this) else screen = Screen.Settings
                 true
             }
             KeyEvent.KEYCODE_H -> {

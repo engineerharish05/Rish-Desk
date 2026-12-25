@@ -30,6 +30,10 @@ Prefer automatic updates? Add this repository to [Obtainium](https://obtainium.i
 
 **Requirements:** Android 8.0 (API 26) or later. Developed and tested on a Realme C61 running Android 16; behaviour on other devices can differ, so please [report problems](https://github.com/engineerharish05/Rish-Desk/issues/new/choose).
 
+## Desktop mode (beta)
+
+Connect a second screen and RishDesk shows a desktop there while your phone becomes its trackpad and keyboard. It needs Android 10+, a Miracast or wired-capable setup, and either [Shizuku](https://shizuku.rikka.app/) (full) or the RishDesk accessibility service (basic, Android 11+). See the [beta notes](docs/releases/v1.2.0-beta.1.md). Not yet tested on physical hardware.
+
 ## Features
 
 | Area | What you get |

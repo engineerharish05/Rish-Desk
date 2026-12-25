@@ -6,6 +6,18 @@ Notable changes to RishDesk are recorded here. Format follows [Keep a Changelog]
 
 Nothing yet.
 
+## 1.2.0-beta.1 — 2026-12-25
+
+### Added
+- Desktop mode: a RishDesk desktop with app grid, search and taskbar on an external display.
+- The phone becomes a trackpad with tap, two-finger tap, two-finger scroll and hold-to-drag, a dim button and an on-screen keyboard.
+- Full trackpad through Shizuku; a basic one through an accessibility service.
+- External keyboard input is forwarded to the big screen (Shizuku). Meta + D shows the desktop, Meta + P starts desktop mode.
+- Settings > Desktop mode and casting.
+
+### Known limits
+- Beta: tested on an Android 14 emulator, not on a physical phone or TV.
+
 ## 1.1.0 — 2026-10-15
 
 First public release.
