@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">RishDesk</string>
+    <string name="accessibility_label">RishDesk trackpad</string>
+    <string name="accessibility_description">Lets the phone act as a basic trackpad for an external display: taps and swipes where the pointer is. RishDesk does not read your screen content.</string>
 </resources>

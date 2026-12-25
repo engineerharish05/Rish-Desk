@@ -1,5 +1,12 @@
 package com.rishdeskdroid.app.ui
 
+import com.rishdeskdroid.app.desktop.DesktopController
+import com.rishdeskdroid.app.desktop.ShizukuBridge
+import com.rishdeskdroid.app.desktop.ShizukuState
+import com.rishdeskdroid.app.desktop.openAccessibilitySettings
+import com.rishdeskdroid.app.desktop.openCastSettings
+import com.rishdeskdroid.app.desktop.openTrackpad
+import com.rishdeskdroid.app.desktop.startDesktopMode
 import android.net.Uri
 import com.rishdeskdroid.app.R
 import androidx.compose.ui.res.painterResource
@@ -97,6 +104,7 @@ enum class SettingsPage(val title: String, val subtitle: String) {
     DRAWER("App drawer", "Grid, icon size, hidden apps"),
     DOCK("Dock and taskbar", "Position, size, reset"),
     WIDGETS("Widgets", "Add or remove home widgets"),
+    CASTING("Desktop mode and casting", "Big screen, trackpad, keyboard"),
     KEYBOARD("Keyboard and mouse", "Shortcuts for an external keyboard"),
     DEVICES("USB, OTG and files", "OTG shortcut, files and storage"),
     SYSTEM("System and apps", "Default launcher, Android settings"),
@@ -107,7 +115,7 @@ enum class SettingsPage(val title: String, val subtitle: String) {
 /** The settings list, in the order it is shown. Privacy and permissions is always last. */
 private val SETTINGS_LIST = listOf(
     SettingsPage.APPEARANCE, SettingsPage.WALLPAPER, SettingsPage.DESKTOP, SettingsPage.DRAWER,
-    SettingsPage.DOCK, SettingsPage.WIDGETS, SettingsPage.KEYBOARD, SettingsPage.DEVICES,
+    SettingsPage.DOCK, SettingsPage.WIDGETS, SettingsPage.CASTING, SettingsPage.KEYBOARD, SettingsPage.DEVICES,
     SettingsPage.SYSTEM, SettingsPage.RESET, SettingsPage.PRIVACY,
 )
 
@@ -118,6 +126,7 @@ private fun badgeFor(page: SettingsPage): Pair<IconDef, Brush> = when (page) {
     SettingsPage.DRAWER -> Ico.grid to Tiles.graphite
     SettingsPage.DOCK -> Ico.sliders to Tiles.gray
     SettingsPage.WIDGETS -> Ico.widgets to Tiles.blue
+    SettingsPage.CASTING -> Ico.monitor to Tiles.sky
     SettingsPage.KEYBOARD -> Ico.keyboard to Tiles.graphite
     SettingsPage.DEVICES -> Ico.usb to Tiles.green
     SettingsPage.SYSTEM -> Ico.gear to Tiles.gray
@@ -531,6 +540,48 @@ fun SettingsScreen(
                         prefs.updateWallpaperBlur(0)
                     }
                 }
+            }
+                }
+                SettingsPage.CASTING -> {
+            Section("Desktop mode and casting", prefs) {
+                val screen = DesktopController.display
+                SettingRow(
+                    Ico.monitor, Tiles.sky, "External display",
+                    screen?.let { "Connected: ${it.name}" }
+                        ?: "Not connected. Use a Miracast TV or dongle, or a phone with USB-C video output. Chromecast only mirrors.",
+                ) {
+                    GlassButton("Connect") { openCastSettings(context) }
+                }
+                RowDivider()
+                SettingRow(
+                    Ico.monitor, Tiles.blue, "Start desktop mode",
+                    "Opens the desktop on the big screen and turns this phone into a trackpad",
+                ) {
+                    GlassButton("Start", primary = true, enabled = screen != null) { startDesktopMode(context) }
+                    GlassButton("Trackpad") { openTrackpad(context) }
+                }
+                RowDivider()
+                SettingRow(
+                    Ico.keyboard, Tiles.graphite, "Full trackpad (Shizuku)",
+                    when (ShizukuBridge.state) {
+                        ShizukuState.READY -> "Ready"
+                        ShizukuState.CONNECTING -> "Connecting…"
+                        ShizukuState.NEEDS_PERMISSION -> "Shizuku is running. Allow RishDesk to use it."
+                        ShizukuState.NOT_RUNNING -> "Install and start the Shizuku app. It must be started again after a restart."
+                    },
+                ) {
+                    GlassButton("Allow", enabled = ShizukuBridge.state == ShizukuState.NEEDS_PERMISSION) {
+                        ShizukuBridge.requestPermission()
+                    }
+                }
+                RowDivider()
+                SettingRow(
+                    Ico.sliders, Tiles.gray, "Basic trackpad (Accessibility)",
+                    "Without Shizuku: move, tap, long press and scroll, no typing from the phone. If Android blocks it, open this app's info page and allow restricted settings.",
+                ) {
+                    GlassButton("Open settings") { openAccessibilitySettings(context) }
+                }
+                InfoText("An OTG keyboard shares the USB port with wired video and charging: use a powered hub, or a wireless display. Some streaming apps show a black picture on external screens.")
             }
                 }
                 SettingsPage.KEYBOARD -> {

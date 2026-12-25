@@ -1,5 +1,7 @@
 package com.rishdeskdroid.app.ui
 
+import com.rishdeskdroid.app.desktop.DesktopController
+import com.rishdeskdroid.app.desktop.startDesktopMode
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -927,6 +929,13 @@ private fun Dock(
         if (prefs.otgEnabled && otgConnected) {
             IconTile(tile, Tiles.green, "USB / OTG storage", onClick = { openOtgDestination(context) }) {
                 SvgIcon(Ico.usb, tile * 0.54f)
+            }
+        }
+
+        // Desktop mode, only while a second screen is connected
+        if (DesktopController.display != null) {
+            IconTile(tile, Tiles.sky, "Desktop mode", onClick = { startDesktopMode(context) }) {
+                SvgIcon(Ico.monitor, tile * 0.54f)
             }
         }
 
