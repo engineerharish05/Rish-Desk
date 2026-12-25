@@ -118,13 +118,15 @@ pass "pointer drawn on the external display"
 others_on_display() {
   adb shell dumpsys activity activities \
     | awk -v d="Display #$DISPLAY_ID " '/^Display #/ {on = index($0, d) == 1} on' \
-    | grep -E "ActivityRecord\{" | grep -v "$PKG" | wc -l
+    | grep -oE "ActivityRecord\{[^}]*\}" | grep -v "$PKG" \
+    | grep -oE " [a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+" | sort -u
 }
-[ "$(others_on_display)" -eq 0 ] || fail "another app is already on the external display"
+BEFORE=$(others_on_display)
 adb shell input -d "$DISPLAY_ID" tap 68 125
 sleep 8
-[ "$(others_on_display)" -gt 0 ] || fail "tapping a desktop icon did not open an app on the external display"
-pass "apps open on the external display"
+NEW=$(comm -13 <(echo "$BEFORE") <(others_on_display) | tr -d '\r' | tr '\n' ' ')
+[ -n "${NEW// /}" ] || fail "tapping a desktop icon did not open an app; before: $(echo $BEFORE)"
+pass "apps open on the external display:$NEW"
 alive "open an app on the external display"
 adb shell am start -W --display 0 -n $PKG/.MainActivity >/dev/null
 adb emu multidisplay del 1 >/dev/null
