@@ -6,6 +6,7 @@ A11Y=$PKG/$PKG.desktop.DesktopAccessibilityService
 
 fail() {
   echo "::error::$1"
+  echo "::error::screen=$SIZE display=$DISPLAY_ID $(adb shell dumpsys window | grep -E "mCurrentFocus" | tr -d '\r' | tr '\n' ' ')"
   adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime|RishDesk  *:|D RishDesk|W RishDesk|Shizuku" | tail -8 | while IFS= read -r line; do echo "::error::$line"; done
   exit 1
 }
@@ -17,7 +18,7 @@ adb root >/dev/null; sleep 3
 adb install -r -g app/build/outputs/apk/debug/*.apk >/dev/null || fail "install"
 adb shell settings put system screen_off_timeout 600000
 adb shell settings put secure immersive_mode_confirmations confirmed
-adb shell settings put global overlay_display_devices 1280x720/160
+adb shell settings put global overlay_display_devices 960x540/160
 sleep 5
 DISPLAY_ID=$(adb shell dumpsys display | grep -oE "mDisplayId=[0-9]+" | cut -d= -f2 | grep -v '^0$' | head -1)
 [ -n "$DISPLAY_ID" ] || fail "no simulated display"
@@ -34,7 +35,7 @@ open_session() {
   adb shell am start -W --display 0 -n $PKG/.desktop.TrackpadActivity >/dev/null
   sleep 6
 }
-tap_pad() { adb shell input tap $((W / 2)) $((H * 2 / 5)); sleep 3; }
+tap_pad() { adb shell input tap $((W * 3 / 4)) $((H * 3 / 5)); sleep 3; }
 
 # 1. No Shizuku, no accessibility: everything opens and nothing crashes
 open_session
