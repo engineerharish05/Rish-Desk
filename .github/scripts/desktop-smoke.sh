@@ -26,6 +26,16 @@ DISPLAY_ID=$(adb shell dumpsys display | grep -oE "mDisplayId=[0-9]+" | cut -d= 
 SIZE=$(adb shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1)
 W=${SIZE%x*}; H=${SIZE#*x}
 
+# Taps the first on-screen element whose text starts with $1
+tap_text() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  local bounds
+  bounds=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -i "text=\"$1" | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1)
+  [ -n "$bounds" ] || fail "no '$1' on screen: $(adb shell cat /sdcard/ui.xml | grep -oE 'text="[^"]+"' | tr '\n' ' ' | cut -c1-600)"
+  read -r x1 y1 x2 y2 <<<"$(echo "$bounds" | grep -oE '[0-9]+' | tr '\n' ' ')"
+  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+  sleep 4
+}
 open_session() {
   adb shell am force-stop $PKG
   adb logcat -c
@@ -86,9 +96,12 @@ adb shell su 2000 "$DIR/lib/x86_64/libshizuku.so" || fail "Shizuku server did no
 sleep 5
 adb shell ps -A | grep -q shizuku_server || fail "Shizuku server is not running"
 pass "Shizuku server running"
-adb shell pm grant $PKG moe.shizuku.manager.permission.API_V23 || fail "grant Shizuku permission"
 open_session
 alive "open with Shizuku"
+# The same steps a user takes: Setup on the trackpad, then Allow in Shizuku's own dialog
+tap_text "Setup"
+tap_text "Allow all the time"
+alive "Shizuku permission"
 sleep 8
 adb shell ps -A | grep -q "$PKG:shell" || fail "Shizuku user service did not start"
 pass "Shizuku user service running"
