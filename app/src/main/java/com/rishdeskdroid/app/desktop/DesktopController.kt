@@ -11,6 +11,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.DisplayMetrics
+import android.util.Log
 import android.view.Display
 import android.view.InputDevice
 import android.view.KeyCharacterMap
@@ -128,6 +129,7 @@ object DesktopController {
     }
 
     fun perform(action: PadAction) {
+        Log.d("RishDesk", "pad $action display=${display?.displayId} mode=$mode at=$cursor")
         val id = display?.displayId ?: return
         when (action) {
             is PadAction.Move -> {

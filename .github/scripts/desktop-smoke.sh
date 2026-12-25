@@ -6,7 +6,7 @@ A11Y=$PKG/$PKG.desktop.DesktopAccessibilityService
 
 fail() {
   echo "::error::$1"
-  adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime|RishDesk|Shizuku" | tail -8 | while IFS= read -r line; do echo "::error::$line"; done
+  adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime|RishDesk  *:|D RishDesk|W RishDesk|Shizuku" | tail -8 | while IFS= read -r line; do echo "::error::$line"; done
   exit 1
 }
 pass() { echo "::notice::PASS $1"; }
