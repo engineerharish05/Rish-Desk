@@ -181,11 +181,13 @@ class TrackpadActivity : ComponentActivity() {
             MotionEvent.ACTION_UP -> {
                 view.removeCallbacks(hold)
                 handle(gestures.up(event.eventTime))
+                DesktopController.release()
                 view.performClick()
             }
             MotionEvent.ACTION_CANCEL -> {
                 view.removeCallbacks(hold)
                 handle(gestures.cancel())
+                DesktopController.release()
             }
         }
         return true

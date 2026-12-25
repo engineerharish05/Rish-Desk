@@ -29,6 +29,7 @@ enum class PointerMode { SHIZUKU, ACCESSIBILITY, NONE }
 
 /** The external display session: which display, where the pointer is, and how input reaches it. */
 object DesktopController {
+    private const val GESTURE_DELAY_MS = 80L
     private val main = Handler(Looper.getMainLooper())
     private var appContext: Context? = null
 
@@ -149,13 +150,38 @@ object DesktopController {
                 val from = dragFrom ?: return
                 dragFrom = null
                 if (mode == PointerMode.ACCESSIBILITY) {
-                    DesktopAccessibilityService.instance?.gesture(id, from, cursor, 500)
+                    gestureAfterLift(id, from, cursor, 500)
                 } else {
                     touch(id, MotionEvent.ACTION_UP, dragDownTime)
                 }
             }
             is PadAction.Scroll -> scroll(id, action.dx, action.dy)
         }
+    }
+
+    /** All fingers have left the trackpad. */
+    fun release() {
+        val id = display?.displayId
+        if (id != null && mode == PointerMode.ACCESSIBILITY && kotlin.math.abs(scrollX) + kotlin.math.abs(scrollY) >= 24f) {
+            val to = CursorPosition(
+                (cursor.x + scrollX * 2).coerceIn(0f, width - 1f),
+                (cursor.y + scrollY * 2).coerceIn(0f, height - 1f),
+            )
+            gestureAfterLift(id, cursor, to, 180)
+        }
+        scrollX = 0f
+        scrollY = 0f
+    }
+
+    /**
+     * Android cancels an accessibility gesture if a real touch event arrives after it starts, so wait
+     * until the lift that triggered it has been fully delivered.
+     */
+    private fun gestureAfterLift(id: Int, from: CursorPosition, to: CursorPosition, durationMs: Long) {
+        main.postDelayed(
+            { DesktopAccessibilityService.instance?.gesture(id, from, to, durationMs) },
+            GESTURE_DELAY_MS,
+        )
     }
 
     private fun press(id: Int, durationMs: Long) {
@@ -167,7 +193,7 @@ object DesktopController {
                 main.postDelayed({ touch(id, MotionEvent.ACTION_UP, down, at) }, durationMs)
             }
             PointerMode.ACCESSIBILITY ->
-                DesktopAccessibilityService.instance?.gesture(id, cursor, cursor, durationMs)
+                gestureAfterLift(id, cursor, cursor, durationMs)
             PointerMode.NONE -> Unit
         }
     }
@@ -193,14 +219,8 @@ object DesktopController {
                 if (kotlin.math.abs(scrollX) + kotlin.math.abs(scrollY) < 24f) return
                 send(mouseEvent(MotionEvent.ACTION_SCROLL, -scrollX / 80f, scrollY / 80f), id)
             }
-            PointerMode.ACCESSIBILITY -> {
-                if (kotlin.math.abs(scrollX) + kotlin.math.abs(scrollY) < 80f) return
-                val to = CursorPosition(
-                    (cursor.x + scrollX * 3).coerceIn(0f, width - 1f),
-                    (cursor.y + scrollY * 3).coerceIn(0f, height - 1f),
-                )
-                DesktopAccessibilityService.instance?.gesture(id, cursor, to, 120)
-            }
+            // Sent as one swipe by release(), because a finger still on the phone cancels gestures
+            PointerMode.ACCESSIBILITY -> return
             PointerMode.NONE -> Unit
         }
         scrollX = 0f
