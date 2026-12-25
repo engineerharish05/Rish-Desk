@@ -81,13 +81,15 @@ URL=$(curl -sSf -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repo
 curl -sSfL "$URL" -o /tmp/shizuku.apk || fail "could not download Shizuku"
 adb install -r /tmp/shizuku.apk >/dev/null || fail "install Shizuku"
 DIR=$(adb shell pm path moe.shizuku.privileged.api | head -1 | sed 's/^package://; s#/base.apk##' | tr -d '\r')
-adb unroot >/dev/null; sleep 3
-adb shell "$DIR/lib/x86_64/libshizuku.so" || fail "Shizuku server did not start"
-sleep 3
-adb root >/dev/null; sleep 3
+# Start the server as the shell user without restarting adbd, which would kill it
+adb shell su 2000 "$DIR/lib/x86_64/libshizuku.so" || fail "Shizuku server did not start"
+sleep 5
+adb shell ps -A | grep -q shizuku_server || fail "Shizuku server is not running"
+pass "Shizuku server running"
 adb shell pm grant $PKG moe.shizuku.manager.permission.API_V23 || fail "grant Shizuku permission"
 open_session
 alive "open with Shizuku"
+sleep 8
 adb shell ps -A | grep -q "$PKG:shell" || fail "Shizuku user service did not start"
 pass "Shizuku user service running"
 adb logcat -c

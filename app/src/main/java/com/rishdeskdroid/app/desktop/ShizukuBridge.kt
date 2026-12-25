@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.IBinder
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -62,6 +63,11 @@ object ShizukuBridge {
     }
 
     fun refresh() {
+        update()
+        Log.d("RishDesk", "Shizuku $state")
+    }
+
+    private fun update() {
         val context = appContext ?: return
         try {
             if (!Shizuku.pingBinder() || Shizuku.isPreV11()) {
@@ -86,6 +92,7 @@ object ShizukuBridge {
                 .also { args = it }
             Shizuku.bindUserService(wanted, connection)
         } catch (e: Exception) {
+            Log.w("RishDesk", "Shizuku unavailable", e)
             state = ShizukuState.NOT_RUNNING
         }
     }
